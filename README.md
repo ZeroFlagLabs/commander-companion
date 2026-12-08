@@ -31,9 +31,11 @@ The account panel is a central feature:
 
 *Screenshots use illustrative account figures. Pro reflects the service's plan; this utility does not change subscriptions or grant additional calls.*
 
-Usage refreshes approximately every five minutes while the launcher is not minimised. Signed-out or unavailable states retry approximately every minute. The refresh arrow checks immediately. Usage checks never start, stop or reconnect the device agent.
+Usage refreshes once when the launcher starts, including when it starts minimised with Windows. While the window is open, usage refreshes approximately every five minutes. Signed-out or unavailable states retry approximately every minute while the window is open. The refresh arrow checks immediately. Usage checks never start, stop or reconnect the device agent.
 
 ## Getting connected
+
+Use Commander Companion with ChatGPT, Claude or another AI app that supports Desktop Commander Remote. Authorise the connector in your chosen AI app with the Desktop Commander account that owns your paired PC. [Desktop Commander setup guide](https://desktopcommander.app/help/getting-started/what-is-desktop-commander)
 
 1. Open the EXE. An ordinary launch detects an existing agent and otherwise stays disconnected.
 2. Click **Connect**. The embedded command invokes the official Desktop Commander Windows setup, which downloads the vendor's agent and can offer to install Node.js if required. These are the vendor's setup steps, not launcher files to collect.
@@ -90,7 +92,7 @@ docs/images/    Illustrative screenshots
 preview/        Optional sample-data UI preview source
 ```
 
-Source filenames retain the development prefix `Remote_Desktop_Commander_Launcher`. Product identity and the repository are centralised in `src/App/Remote_Desktop_Commander_Launcher.AppInfo.cs`. Assembly and manifest versions are **1.0.2**. Release tags use `vMAJOR.MINOR.PATCH`.
+Source filenames retain the development prefix `Remote_Desktop_Commander_Launcher`. Product identity and the repository are centralised in `src/App/Remote_Desktop_Commander_Launcher.AppInfo.cs`. Assembly and manifest versions are **1.0.3**. Release tags use `vMAJOR.MINOR.PATCH`.
 
 Run `build.cmd -VerifyHashes` to verify source, assets, documentation and included SDK files against `SHA256SUMS.txt`. Build outputs, temporary files and Git metadata are excluded. Use `-HashesOnly` after intentional changes without compiling. The downloadable EXE's separate checksum is on its release page. Checksums are not digital signatures.
 

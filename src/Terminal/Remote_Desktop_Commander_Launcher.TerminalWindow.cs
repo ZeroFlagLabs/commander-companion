@@ -16,7 +16,7 @@ internal sealed class TerminalWindow : Form
     private readonly Label notice = new Label();
     private readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
     private bool bannerWidthFitted;
-    internal TerminalWindow(Agent agent)
+    internal TerminalWindow(Agent agent, Screen screen)
     {
         target = agent;
         reader = new ConsoleReader(agent);
@@ -27,7 +27,8 @@ internal sealed class TerminalWindow : Form
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(820, 470);
         MinimumSize = new Size(520, 310);
-        StartPosition = FormStartPosition.CenterScreen;
+        StartPosition = FormStartPosition.Manual;
+        Location = CentredLocation(screen.WorkingArea);
         output.Dock = DockStyle.Fill;
         output.Font = new Font("Consolas", 10F);
         output.BackColor = Color.FromArgb(22, 22, 24);
@@ -74,7 +75,9 @@ internal sealed class TerminalWindow : Form
         // with the same rich-edit/RTF renderer, not a separate GDI estimate.
         Load += delegate
         {
-            FitRenderedBanner();
+            Rectangle area = screen.WorkingArea;
+            FitRenderedBanner(area);
+            Location = CentredLocation(area);
         };
         timer.Interval = 500;
         timer.Tick += delegate
@@ -91,7 +94,13 @@ internal sealed class TerminalWindow : Form
         timer.Start();
     }
 
-    private void FitRenderedBanner()
+    private Point CentredLocation(Rectangle area)
+    {
+        return new Point(area.Left + Math.Max(0, (area.Width - Width) / 2),
+            area.Top + Math.Max(0, (area.Height - Height) / 2));
+    }
+
+    private void FitRenderedBanner(Rectangle area)
     {
         if (bannerWidthFitted || !IsHandleCreated || output.TextLength < 2)
             return;
@@ -117,7 +126,7 @@ internal sealed class TerminalWindow : Form
         if (bannerPixels <= 0)
             return;
         int allowance = Math.Max(SystemInformation.VerticalScrollBarWidth, ClientSize.Width - output.ClientSize.Width) + 8;
-        int available = Math.Max(520, Screen.FromControl(this).WorkingArea.Width - 32);
+        int available = Math.Max(520, area.Width - 32);
         ClientSize = new Size(Math.Min(available, Math.Max(520, bannerPixels + allowance)), ClientSize.Height);
         PerformLayout();
         output.Select(output.TextLength, 0);
@@ -147,8 +156,14 @@ internal sealed class TerminalWindow : Form
             if (output.BackColor != frame.Background)
                 output.BackColor = frame.Background;
             output.ApplyFrame(frame);
-            if (Visible && !bannerWidthFitted)
-                FitRenderedBanner();
+            if (Visible && !bannerWidthFitted && WindowState == FormWindowState.Normal)
+            {
+                Rectangle area = Screen.FromControl(this).WorkingArea;
+                // A late banner may widen the window. Respect a window the user has moved.
+                bool centred = Location == CentredLocation(area);
+                FitRenderedBanner(area);
+                if (centred && bannerWidthFitted) Location = CentredLocation(area);
+            }
             using (var p = Process.GetProcessById(target.Id))
                 if (p.StartTime.ToUniversalTime().Ticks != target.Created || p.HasExited)
                     SessionEnded();

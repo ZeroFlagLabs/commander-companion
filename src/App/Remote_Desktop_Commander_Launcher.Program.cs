@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -111,7 +112,7 @@ internal static class Program
                 return agent == null ? 0 : Native.Interrupt(id, created, Native.RelatedProcesses(id), args[0] == "--disconnect");
             }
 
-            if (args.Length == 3 && args[0] == "--terminal-view")
+            if ((args.Length == 3 || args.Length == 5) && args[0] == "--terminal-view")
             {
                 int id = int.Parse(args[1], CultureInfo.InvariantCulture);
                 long created = long.Parse(args[2], CultureInfo.InvariantCulture);
@@ -129,7 +130,11 @@ internal static class Program
 
                     Application.EnableVisualStyles();
                     Application.SetCompatibleTextRenderingDefault(false);
-                    Application.Run(new TerminalWindow(new Agent { Id = id, Created = created }));
+                    Screen screen = args.Length == 5
+                        ? Screen.FromPoint(new Point(int.Parse(args[3], CultureInfo.InvariantCulture),
+                            int.Parse(args[4], CultureInfo.InvariantCulture)))
+                        : Screen.PrimaryScreen;
+                    Application.Run(new TerminalWindow(new Agent { Id = id, Created = created }, screen));
                     GC.KeepAlive(viewMutex);
                 }
 

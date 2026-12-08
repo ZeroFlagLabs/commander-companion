@@ -99,8 +99,9 @@ internal static class PackageSmoke
                     var button = (Control)aboutType.GetField("check", Instance).GetValue(about);
                     var close = (Control)aboutType.GetField("close", Instance).GetValue(about);
                     var open = (Control)aboutType.GetField("download", Instance).GetValue(about);
-                    if (button.Top - status.Bottom != close.Top - button.Bottom || !open.Enabled)
-                        throw new Exception("Update controls have unequal vertical gaps or the release link is disabled.");
+                    if (button.Top - status.Bottom != close.Top - button.Bottom ||
+                        button.Width != open.Width || !open.Enabled)
+                        throw new Exception("Update buttons must have matching widths, balanced gaps and an enabled release link.");
                 }
                 object ready = app.GetType("ReleaseInfo").GetMethod("Message", Static).Invoke(null, new object[] { "You are up to date." });
                 updates.GetType().GetProperty("Result", Instance).SetValue(updates, ready, null);

@@ -73,10 +73,10 @@ internal sealed class AboutWindow : Form
         updateStatus.ForeColor = Color.DimGray;
         updateStatus.AccessibleName = "Update check status";
         check.Text = "Check for updates";
-        check.SetBounds(24, 309, 191, 33);
+        check.SetBounds(24, 309, 200, 33);
         check.Click += async delegate { await updates.CheckAsync(); };
         download.Text = "Open GitHub release";
-        download.SetBounds(227, 309, 209, 33);
+        download.SetBounds(236, 309, 200, 33);
         download.Click += delegate { OpenLink(this, AppInfo.ReleasesUrl); };
         close = new Button { Text = "Close", DialogResult = DialogResult.Cancel, Bounds = new Rectangle(348, 354, 88, 30) };
         CancelButton = close;

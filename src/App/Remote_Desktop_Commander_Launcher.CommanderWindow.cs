@@ -70,7 +70,7 @@ internal sealed class CommanderWindow : Form
         };
         var subtitle = new Label
         {
-            Text = "Connect this PC to ChatGPT via Desktop Commander Remote",
+            Text = "Connect this PC via Desktop Commander Remote",
             ForeColor = Color.DimGray,
             Bounds = new Rectangle(84, 53, 360, 23),
             Font = new Font("Segoe UI", 9F)
@@ -153,14 +153,16 @@ internal sealed class CommanderWindow : Form
         };
         Shown += async delegate
         {
+            // Fetch usage once even when Windows starts the launcher minimised.
+            var usageTask = RefreshUsage(false, allowMinimised: true);
             await RefreshStatus();
+            if (IsDisposed) return;
             timer.Start();
             var updateTask = updates.CheckAtLaunchAsync();
-            await RefreshUsage(false);
             // Only an enabled sign-in launch connects automatically.
             if (startupLaunch && enabled && !running)
                 await ChangeConnection(true);
-            await updateTask;
+            await Task.WhenAll(usageTask, updateTask);
         };
         usageTimer.Interval = 60000;
         usageTimer.Tick += async delegate { await RefreshUsage(false); };
@@ -189,9 +191,9 @@ internal sealed class CommanderWindow : Form
         };
     }
 
-    private async Task RefreshUsage(bool force)
+    private async Task RefreshUsage(bool force, bool allowMinimised = false)
     {
-        if (IsDisposed || refreshingUsage || WindowState == FormWindowState.Minimized) return;
+        if (IsDisposed || refreshingUsage || (!allowMinimised && WindowState == FormWindowState.Minimized)) return;
         TimeSpan delay = usage.Snapshot.State == UsageState.Free || usage.Snapshot.State == UsageState.Pro
             ? TimeSpan.FromMinutes(5) : TimeSpan.FromMinutes(1);
         if (!force && DateTime.UtcNow - lastUsageAttempt < delay) return;
@@ -358,7 +360,11 @@ internal sealed class CommanderWindow : Form
             }
 
             // This separate GUI reads the existing console. Closing it never signals or owns the agent.
-            using (var viewer = Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--terminal-view " + target.Id + " " + target.Created) { UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Normal }))
+            var area = Screen.FromControl(this).WorkingArea;
+            string arguments = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "--terminal-view {0} {1} {2} {3}", target.Id, target.Created,
+                area.Left + area.Width / 2, area.Top + area.Height / 2);
+            using (var viewer = Process.Start(new ProcessStartInfo(Application.ExecutablePath, arguments) { UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Normal }))
             {
             }
         }

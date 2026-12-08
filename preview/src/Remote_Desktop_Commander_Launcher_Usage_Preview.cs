@@ -95,7 +95,7 @@ internal sealed class UsagePreviewWindow : Form
             Bounds = new Rectangle(83, 22, 333, 29)
         };
         var subtitle = new Label {
-            Text = "Connect this PC to ChatGPT via Desktop Commander Remote", ForeColor = Color.DimGray,
+            Text = "Connect this PC via Desktop Commander Remote", ForeColor = Color.DimGray,
             Bounds = new Rectangle(84, 53, 360, 23), Font = new Font("Segoe UI", 9F)
         };
         var about = new AboutButton { Bounds = new Rectangle(428, 23, 26, 26), BackColor = BackColor };
