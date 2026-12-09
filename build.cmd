@@ -45,6 +45,8 @@ function Get-ProjectFiles {
             -not $_.FullName.StartsWith((Join-Path $projectRoot 'obj\'), [StringComparison]::OrdinalIgnoreCase) -and
             -not $_.FullName.StartsWith((Join-Path $projectRoot 'bin\'), [StringComparison]::OrdinalIgnoreCase) -and
             -not $_.FullName.StartsWith((Join-Path $projectRoot 'preview\bin\'), [StringComparison]::OrdinalIgnoreCase) -and
+            -not $_.FullName.StartsWith((Join-Path $projectRoot 'docs\private\'), [StringComparison]::OrdinalIgnoreCase) -and
+            $_.Name -ne '.DS_Store' -and
             -not $_.FullName.StartsWith((Join-Path $projectRoot '.git\'), [StringComparison]::OrdinalIgnoreCase)
         } | Sort-Object FullName
 }

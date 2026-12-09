@@ -2,104 +2,91 @@
 
 **Keep your Desktop Commander Remote connection and monthly tool-call usage in view.**
 
-A small Windows launcher and usage monitor by **ZeroFlagLabs**. See exact monthly tool calls, your Free allowance and reset date, or **Unlimited** for Pro, alongside connection controls and a terminal viewer.
-
-This is an independent, unofficial companion for [Desktop Commander Remote](https://desktopcommander.app/). It is not affiliated with or endorsed by Desktop Commander.
+A small, independent Windows and macOS launcher and usage monitor by **ZeroFlagLabs**. Connect or disconnect your device, view the terminal, and see your exact monthly tool-call usage. Not affiliated with or endorsed by [Desktop Commander](https://desktopcommander.app/).
 
 ## Download and run
 
-Download **[CommanderCompanion.exe](https://github.com/ZeroFlagLabs/commander-companion/releases/latest/download/CommanderCompanion.exe)** from the [latest release](https://github.com/ZeroFlagLabs/commander-companion/releases/latest), save it somewhere permanent, and run it.
+Download the appropriate asset from the [latest release](https://github.com/ZeroFlagLabs/commander-companion/releases/latest).
 
-**One EXE. No ZIP to extract, installer, DLL collection or companion script to download.** The release page includes its SHA-256 checksum. GitHub's automatic source-code downloads are for developers; you only need the EXE to use the app.
+| Platform | Download | Requirements |
+| --- | --- | --- |
+| Windows | [CommanderCompanion.exe](https://github.com/ZeroFlagLabs/commander-companion/releases/latest/download/CommanderCompanion.exe) | Windows 11, .NET Framework and Evergreen WebView2 Runtime |
+| macOS | [CommanderCompanion-macOS-arm64.zip](https://github.com/ZeroFlagLabs/commander-companion/releases/latest/download/CommanderCompanion-macOS-arm64.zip) | Apple Silicon (M-series), macOS 14 or later |
 
-**Tested on Windows 11 x64.** Uses .NET Framework and the Evergreen WebView2 Runtime normally included with Windows 11. Internet access and your own Desktop Commander account are required for connection and live usage. If WebView2 has been removed from Windows, account usage is unavailable until that Windows component is restored; the connection controls remain separate.
+Tested on Windows 11 x64 and Apple Silicon macOS 27.0.1. Other Windows architectures and older supported macOS versions have not been hardware-tested. Both editions require internet access and your own Desktop Commander account.
 
-This application is unsigned, so Windows may ask you to confirm running it. Commander Companion itself requests no administrator rights.
+**Windows:** Save the single EXE somewhere permanent and run it. No installer or additional files are required. The EXE is unsigned; Windows may display a security prompt. The connection controls remain available if WebView2 is missing, but live account usage requires it.
+
+**macOS:** Extract the ZIP, move **Commander Companion.app** to Applications (or your user Applications folder), and open it. The native ARM64 application is ad-hoc signed, not Apple-notarised. macOS may initially block it. If you have verified the download and trust the developer, use System Settings > Privacy & Security > Open Anyway after attempting to open it. Do not disable Gatekeeper globally. Intel Macs are not supported by this release.
+
+Check the downloaded file against **SHA256SUMS.txt** on the release page. Checksums establish file integrity, not publisher identity. GitHub's automatic source-code archives are for developers.
 
 ## Live monthly usage
 
-The account panel is a central feature:
+- **Free:** exact calls used, allowance, percentage, progress bar and reset date supplied by your account.
+- **Pro:** **Unlimited**, with the number of calls this month when supplied.
+- Updated timestamp and immediate refresh control.
+- Explicit signed-out, loading and unavailable states; no fabricated account counts.
+- **Sign in** opens the vendor's official account page in a dedicated browser window. **View usage** opens the usage page in your default browser.
 
-- **Free:** exact calls used, allowance, progress bar, percentage and the reset date returned by your account.
-- **Pro:** **Unlimited**, plus the number of calls this month when supplied by the service.
-- An **Updated** time and a background-free refresh arrow for an immediate check.
-- Clear **signed-out**, **loading** and **temporarily unavailable** states. Missing information is never replaced with an invented count or allowance.
-- **Sign in** opens the official account website in a dedicated window. **View usage** opens the usage page directly in your default browser.
+### Windows
 
-<img src="docs/images/free.png" alt="Free plan monthly usage panel" width="486">
-<img src="docs/images/pro.png" alt="Unlimited Pro usage panel" width="486">
+<img src="docs/images/free.png" alt="Windows Free usage" width="460">
+<img src="docs/images/pro.png" alt="Windows Pro usage" width="460">
 
-*Screenshots use illustrative account figures. Pro reflects the service's plan; this utility does not change subscriptions or grant additional calls.*
+### macOS
 
-Usage refreshes once when the launcher starts, including when it starts minimised with Windows. While the window is open, usage refreshes approximately every five minutes. Signed-out or unavailable states retry approximately every minute while the window is open. The refresh arrow checks immediately. Usage checks never start, stop or reconnect the device agent.
+<img src="docs/images/macos-free.png" alt="macOS Free usage" width="460">
+<img src="docs/images/macos-pro.png" alt="macOS Pro usage" width="460">
+
+Screenshots use illustrative account figures. This utility does not change your subscription or grant additional calls.
+
+Usage refreshes on startup and approximately every five minutes while the window is open. Signed-out/unavailable states retry about once a minute while open. Usage checks do not start, stop or reconnect the device agent.
 
 ## Getting connected
 
-Use Commander Companion with ChatGPT, Claude or another AI app that supports Desktop Commander Remote. Authorise the connector in your chosen AI app with the Desktop Commander account that owns your paired PC. [Desktop Commander setup guide](https://desktopcommander.app/help/getting-started/what-is-desktop-commander)
+Use the official Desktop Commander connector in your chosen AI application and authorise it with the account that owns your paired device. See the [vendor setup guide](https://desktopcommander.app/help/getting-started/what-is-desktop-commander).
 
-1. Open the EXE. An ordinary launch detects an existing agent and otherwise stays disconnected.
-2. Click **Connect**. The embedded command invokes the official Desktop Commander Windows setup, which downloads the vendor's agent and can offer to install Node.js if required. These are the vendor's setup steps, not launcher files to collect.
-3. Use **Open terminal** for setup progress, prompts and any device sign-in instructions. Its input box and **Send** button send a line to the console.
-4. Click **Sign in** in the usage panel with the same Desktop Commander account. This separate account session enables the monthly usage display; it does not replace the device agent's sign-in.
+1. Open Commander Companion. It recognises an existing remote agent and otherwise stays disconnected.
+2. Click **Connect** to invoke the official vendor setup or start the vendor agent. Node.js may be required. Follow the vendor's instructions.
+3. Use **Open terminal** to see setup progress and enter responses. The input box sends a line to the managed console.
+4. Sign into the usage panel separately with your Desktop Commander account.
 
-Closing the launcher or terminal leaves Desktop Commander Remote running. **Disconnect** sends the equivalent of Ctrl+C to the identified agent console. The terminal preserves console colours and block lettering; long lines wrap, and scrolling up pauses display updates until you return to the bottom.
+Closing the application or terminal leaves the remote agent running. **Disconnect** stops the identified remote agent. The running status indicates a local agent process, not independent proof of network connectivity.
 
-**Start with Windows** is optional. At Windows sign-in it connects automatically and starts minimised without taking focus. Save the EXE in a permanent location before enabling it. If you move it later, untick and re-tick the option to update its saved path.
+### Platform-specific behaviour
 
-Pin the EXE to your taskbar if wanted. The title bar supports minimise, with maximise disabled. Agents started outside this utility are also recognised. The status reports a running process on this PC, not a separate network connection test; inaccessible processes are left alone.
+- **Windows:** The native console viewer preserves colours and Unicode block lettering. Existing external agents are recognised. Enable **Start with Windows** to connect automatically at user sign-in and start minimised. If you move the EXE, untick and re-tick the option to update its path.
+- **macOS:** The native menu bar and Dock provide window and connection controls. The managed agent uses a user LaunchAgent and a private pseudo-terminal; the embedded viewer displays plain text with terminal escape sequences removed. Existing externally launched agents remain in their original terminal. Enable **Start with macOS** to launch the agent and minimised interface at user login. Automatic restart is configured for unsuccessful agent exits. If you move the application, untick and re-tick the option. macOS may require permission for specific protected folders or Apple services. This utility does not automatically grant those permissions.
+
+Both platforms can connect under the same Desktop Commander account, subject to the vendor's account and device limits.
 
 ## About and updates
 
-The **ⓘ** button opens version information, credits, readable embedded licence notices and GitHub updates. **Check for updates at launch** is a saved option, enabled initially. Checks read this project's small public `updates/latest.json` file without a GitHub login or the shared GitHub REST API allowance. **Open GitHub release** always opens the latest release page, including when a check fails or your version is current. Nothing is downloaded or installed automatically. The status-to-button and button-to-Close spacing stays equal even when a message wraps.
+The information icon opens version details, credits, project and licence links, and manual update checks. **Check for updates at launch** is optional and enabled initially. Checks read the public `updates/latest.json` manifest; updates are not automatically downloaded or installed. **Open GitHub release** opens the latest release page.
 
-<img src="docs/images/about.png" alt="Compact About and updates window" width="466">
+<img src="docs/images/about.png" alt="Windows About window" width="440">
+<img src="docs/images/macos-about.png" alt="macOS About window" width="440">
 
-## Sign-in and internal files
+## Privacy and local files
 
-The EXE bundles its managed libraries, native loaders, artwork, launch script and licence notices. It checks and unpacks the appropriate support files into a private cache under `%LOCALAPPDATA%\ZeroFlagLabs\CommanderCompanion\Runtime`. These are internal working files; nothing needs to be placed beside the EXE.
+The vendor's website controls authentication and cookies. The utility does not read passwords, reuse agent tokens, copy normal browser cookies or send credentials to GitHub. Its embedded browser has a separate persistent account session. Account usage relies on the official site's authenticated endpoint, not a guaranteed stable public billing API. Vendor changes may temporarily make the usage panel unavailable without affecting the remote agent.
 
-The official website owns account sign-in and cookies. The launcher does not read passwords, copy normal browser cookies, reuse the agent's saved token or send credentials to GitHub. The dedicated account profile is stored outside the project:
+- Windows: embedded support files are verified and extracted to `%LOCALAPPDATA%\ZeroFlagLabs\CommanderCompanion\Runtime`. The dedicated WebView2 profile remains under `%LOCALAPPDATA%\ZeroFlagLabs\RemoteDesktopCommanderLauncher\AccountBrowser` for compatibility.
+- macOS: WebKit stores the dedicated browser session locally; the agent runner, private FIFO and bounded terminal logs are in `~/Library/Application Support/ZeroFlagLabs/CommanderCompanion`. Startup definitions are in `~/Library/LaunchAgents`. These are user-level files, not a system-wide daemon.
 
-```text
-%LOCALAPPDATA%\ZeroFlagLabs\RemoteDesktopCommanderLauncher\AccountBrowser
-```
-
-The profile's internal name is retained from development to preserve existing sign-ins. The vendor website may cache account data there. Your normal browser and the device agent have separate sessions. Sign out using the vendor's account menu in the account window if needed. No account profile, terminal log or personal account data is included in the source or release EXE.
-
-The panel reads the same authenticated usage endpoint as the dashboard, within the vendor website's browser context. **This is a website integration, not a documented stable public billing API.** Vendor changes may temporarily break the usage display; the connection controls remain usable and the official website remains available. Only the exact dashboard HTTPS origin and a current request identifier can supply usage data.
+No personal account profiles, logs or credentials are included in the published source or packages.
 
 ## Build from source
 
-Requires Windows and its .NET Framework C# compiler. The WebView2 SDK libraries and notices are included in `lib/WebView2`; builds do not fetch packages. Run:
+Windows: run `build.cmd` using the Windows .NET Framework C# compiler. This runs tests, embeds support files and builds `bin/CommanderCompanion.exe`.
 
-```powershell
-.\build.cmd
-```
+macOS: on Apple Silicon with the Xcode command-line tools installed, run `/bin/sh macos/build.sh`. The app is built into the local cache by default. Set `COMMANDER_BUILD_DIR` to choose an output directory. See [macOS build notes](macos/README.md).
 
-This runs the data tests, builds **`bin\CommanderCompanion.exe`**, embeds its support files and notices, removes temporary compiler output and refreshes source checksums. The EXE is the only runtime deliverable. Keep it closed when replacing it; the independent agent can remain running.
-
-```text
-src/App/        Identity, bootstrap, main window, About, updates and startup
-src/Connection/ Remote agent matching
-src/Terminal/   Native console reader and viewer
-src/Usage/      Account window, exact usage parsing and usage panel
-src/Windows/    Native process, console and window operations
-resources/      Original artwork, manifest and provenance
-scripts/        Embedded official-launcher command wrapper
-lib/WebView2/   Included SDK libraries, loaders and licence notices
-tests/          Data tests and optional Windows integration harness
-docs/images/    Illustrative screenshots
-preview/        Optional sample-data UI preview source
-```
-
-Source filenames retain the development prefix `Remote_Desktop_Commander_Launcher`. Product identity and the repository are centralised in `src/App/Remote_Desktop_Commander_Launcher.AppInfo.cs`. Assembly and manifest versions are **1.0.3**. Release tags use `vMAJOR.MINOR.PATCH`.
-
-Run `build.cmd -VerifyHashes` to verify source, assets, documentation and included SDK files against `SHA256SUMS.txt`. Build outputs, temporary files and Git metadata are excluded. Use `-HashesOnly` after intentional changes without compiling. The downloadable EXE's separate checksum is on its release page. Checksums are not digital signatures.
-
-See [development and verification notes](docs/DEVELOPMENT.md) for integration checks and private diagnostics. Windows 11 x64 was tested for this release. The EXE also embeds x86 and ARM64 loaders; their inclusion is not a claim of hardware testing.
+`build.cmd -VerifyHashes` verifies the source manifest on Windows. The separately downloadable release checksums cover the final binaries. See [development and verification notes](docs/DEVELOPMENT.md) for testing and release procedure.
 
 ## Licence and credits
 
-Original application code is **[MIT licensed](LICENSE)**, copyright 2026 ZeroFlagLabs. [Artwork provenance](resources/BRANDING.md) is included. No Desktop Commander logo is used.
+Original application code is [MIT licensed](LICENSE), copyright 2026 ZeroFlagLabs. [Artwork provenance](resources/BRANDING.md) is included. No Desktop Commander logo is used.
 
-WebView2 components retain Microsoft's licence and notices in `lib/WebView2` and **About → Licences**. See [third-party notices](THIRD_PARTY_NOTICES.md). Desktop Commander Remote, its account service and agent remain supplied by their respective owners, under their own terms and limits.
+Windows bundles the WebView2 SDK and its Microsoft licence/notices. macOS uses native AppKit and WebKit rather than WebView2. See [third-party notices](THIRD_PARTY_NOTICES.md). The official Desktop Commander agent and service remain independently supplied by their respective owners.

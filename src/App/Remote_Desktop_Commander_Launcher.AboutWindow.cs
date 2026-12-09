@@ -78,7 +78,7 @@ internal sealed class AboutWindow : Form
         download.Text = "Open GitHub release";
         download.SetBounds(236, 309, 200, 33);
         download.Click += delegate { OpenLink(this, AppInfo.ReleasesUrl); };
-        close = new Button { Text = "Close", DialogResult = DialogResult.Cancel, Bounds = new Rectangle(348, 354, 88, 30) };
+        close = new Button { Text = "Close", DialogResult = DialogResult.Cancel, Bounds = new Rectangle(186, 354, 88, 30) };
         CancelButton = close;
         Controls.AddRange(new Control[] { picture, heading, version, description, credits, project, licences, rule,
             checkOnLaunch, updateStatus, check, download, close });
@@ -110,6 +110,7 @@ internal sealed class AboutWindow : Form
             updateStatus.MaximumSize = new Size(ClientSize.Width - 2 * updateStatus.Left, 0);
             check.Top = download.Top = updateStatus.Bottom + gap;
             close.Top = check.Bottom + gap;
+            close.Left = (ClientSize.Width - close.Width) / 2;
             ClientSize = new Size(ClientSize.Width, close.Bottom + (int)System.Math.Round(19 * DeviceDpi / 96F));
         }
         finally { arrangingUpdates = false; }

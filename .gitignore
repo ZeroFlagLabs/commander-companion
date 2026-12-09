@@ -10,3 +10,7 @@
 !.env.example
 AccountBrowser/
 Runtime/
+/docs/private/
+.DS_Store
+/macos/CommanderCompanion-macOS-arm64.zip
+/macos/Release-*.png

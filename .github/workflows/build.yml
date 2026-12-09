@@ -1,4 +1,4 @@
-name: Windows build
+name: Cross-platform build
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -21,3 +21,13 @@ jobs:
         run: |
           $files = @(Get-ChildItem bin -File)
           if ($files.Count -ne 1 -or $files[0].Name -ne 'CommanderCompanion.exe') { throw 'Unexpected runtime files.' }
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Build native Apple Silicon app and verify
+        shell: bash
+        run: |
+          export COMMANDER_BUILD_DIR="$RUNNER_TEMP/commander-build"
+          /bin/sh macos/build.sh
+          codesign --verify --deep --strict "$COMMANDER_BUILD_DIR/Commander Companion.app"
