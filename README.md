@@ -2,7 +2,7 @@
 
 **Keep your Desktop Commander Remote connection and monthly tool-call usage in view.**
 
-A small, independent Windows and macOS launcher and usage monitor by **ZeroFlagLabs**. Connect or disconnect your device, view the terminal, and see your exact monthly tool-call usage. Not affiliated with or endorsed by [Desktop Commander](https://desktopcommander.app/).
+A small, independent Windows and macOS launcher and usage monitor by **ZeroFlagLabs**. Connect or disconnect your device, view the terminal, and see the monthly tool-call usage supplied by your account. Not affiliated with or endorsed by [Desktop Commander](https://desktopcommander.app/).
 
 ## Download and run
 
@@ -23,8 +23,8 @@ Check the downloaded file against **SHA256SUMS.txt** on the release page. Checks
 
 ## Live monthly usage
 
-- **Free:** exact calls used, allowance, percentage, progress bar and reset date supplied by your account.
-- **Pro:** **Unlimited**, with the number of calls this month when supplied.
+- **Free:** exact counts when supplied; otherwise the reported usage percentage, progress bar, allowance and reset date. Percentage-only responses are never converted into exact counts.
+- **Pro:** **Unlimited**, with the number of calls this month when supplied; otherwise the card indicates that the count is not provided.
 - Updated timestamp and immediate refresh control.
 - Explicit signed-out, loading and unavailable states; no fabricated account counts.
 - **Sign in** opens the vendor's official account page in a dedicated browser window. **View usage** opens the usage page in your default browser.
@@ -34,10 +34,14 @@ Check the downloaded file against **SHA256SUMS.txt** on the release page. Checks
 <img src="docs/images/free.png" alt="Windows Free usage" width="460">
 <img src="docs/images/pro.png" alt="Windows Pro usage" width="460">
 
+[Windows percentage-only Free example](docs/images/free-percent.png)
+
 ### macOS
 
 <img src="docs/images/macos-free.png" alt="macOS Free usage" width="460">
 <img src="docs/images/macos-pro.png" alt="macOS Pro usage" width="460">
+
+[macOS percentage-only Free example](docs/images/macos-free-percent.png)
 
 Screenshots use illustrative account figures. This utility does not change your subscription or grant additional calls.
 

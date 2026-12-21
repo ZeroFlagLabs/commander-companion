@@ -172,19 +172,21 @@ internal sealed class UsageCard : Panel
         {
             TextAt(g, "Unlimited", valueFont, Ink, box(16, 30, 395, 36));
             TextAt(g, "No monthly tool-call limit", small, Color.FromArgb(31, 117, 80), box(16, 64, 395, 18));
-            TextAt(g, snapshot.CallsUsed.ToString("N0", CultureInfo.GetCultureInfo("en-GB")) + " calls this month", small, Muted, box(16, 82, 280, 18));
+            TextAt(g, snapshot.CallsUsed.HasValue ? snapshot.CallsUsed.Value.ToString("N0", CultureInfo.GetCultureInfo("en-GB")) + " calls this month" : "Call count not provided", small, Muted, box(16, 82, 280, 18));
         }
         else if (snapshot.State == UsageState.Free)
         {
-            string number = snapshot.CallsUsed.ToString("N0", CultureInfo.GetCultureInfo("en-GB"));
+            bool exact = snapshot.CallsUsed.HasValue;
+            string number = exact ? snapshot.CallsUsed.Value.ToString("N0", CultureInfo.GetCultureInfo("en-GB"))
+                : snapshot.PercentUsed.Value.ToString("0.##", CultureInfo.InvariantCulture) + "%";
             TextAt(g, number, valueFont, Ink, box(16, 30, 395, 36));
             int numberWidth = TextRenderer.MeasureText(g, number, valueFont, new Size(1000, 1000), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width;
-            TextAt(g, "/ " + snapshot.CallsIncluded.Value.ToString("N0", CultureInfo.GetCultureInfo("en-GB")), small, Muted,
-                new Rectangle(px(16) + numberWidth + px(8), px(39), px(155), px(25)));
-            double fraction = snapshot.CallsUsed / (double)snapshot.CallsIncluded.Value;
+            TextAt(g, (exact ? "/ " : "of ") + snapshot.CallsIncluded.Value.ToString("N0", CultureInfo.GetCultureInfo("en-GB")) + (exact ? "" : " calls"), small, Muted,
+                new Rectangle(px(16) + numberWidth + px(8), px(39), px(180), px(25)));
+            double fraction = exact ? snapshot.CallsUsed.Value / (double)snapshot.CallsIncluded.Value : (double)snapshot.PercentUsed.Value / 100;
             Color colour = fraction >= 1 ? Color.FromArgb(191, 58, 49) : fraction >= 0.8 ? Color.FromArgb(194, 125, 20) : Blue;
             Progress(g, scale, width, Math.Min(1, fraction), colour);
-            string note = fraction >= 1 ? "Allowance reached" : Math.Floor(fraction * 100).ToString(CultureInfo.InvariantCulture) + "% used";
+            string note = fraction >= 1 ? "Allowance reached" : exact ? Math.Floor(fraction * 100).ToString(CultureInfo.InvariantCulture) + "% used" : "Usage percentage";
             string reset = snapshot.ResetsAt.Value.UtcDateTime.ToString("d MMM", CultureInfo.GetCultureInfo("en-GB"));
             TextAt(g, note + " · Resets " + reset, small, Muted, box(16, 82, 292, 18));
         }

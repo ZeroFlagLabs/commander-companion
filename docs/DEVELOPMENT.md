@@ -4,7 +4,7 @@ The supported build entry is `build.cmd`, which embeds its Windows PowerShell lo
 
 The bootstrap prepares a content-addressed, per-user cache, verifies cached files against the embedded bytes, resolves the two managed WebView2 assemblies there and configures the native loader before the UI entry point is JIT-compiled. No source-tree-relative paths are used by the distributed executable. Concurrent launches synchronise cache preparation.
 
-The normal build runs pure data tests for remote-process matching, console Unicode/colour boundaries, RTF escaping, exact Free/Pro account parsing, account-message origin/request validation and numeric stable-release comparison. They do not open windows or start/stop agents.
+The normal build runs pure data tests for remote-process matching, console Unicode/colour boundaries, RTF escaping, legacy exact and percentage-only Free/Pro account parsing, account-message origin/request validation and numeric stable-release comparison. They do not open windows or start/stop agents.
 
 ## Package integration test
 
@@ -18,7 +18,7 @@ The optional `tests/Remote_Desktop_Commander_Launcher.PackageSmoke.cs` harness a
 
 Compile it using the Windows C# compiler with `System.Windows.Forms.dll` and `System.Drawing.dll` references. Apply the application's manifest and icon if producing screenshots. It loads the packaged resources, checks a fresh signed-out session against the official HTTPS website, renders Free/Unlimited Pro/signed-out/unavailable/About examples off-screen and verifies embedded licence notices. The screenshots use fixtures, not personal account data. It never connects/disconnects the agent, sends console input, shows windows or changes focus. Internet and WebView2 Runtime are required for the sign-in check. Remove its temporary account profile after its browser processes exit.
 
-An explicit `--check-usage <absolute-report-path>` diagnostic checks the normal saved account session without showing a window. It writes only usage state/count/limit/reset and a non-sensitive status diagnostic. Such reports are private and must not be committed. Normal startup does not write them.
+An explicit `--check-usage <absolute-report-path>` diagnostic checks the normal saved account session without showing a window. It writes only usage state/count/percentage/limit/reset and a non-sensitive status diagnostic. Such reports are private and must not be committed. Normal startup does not write them.
 
 `--minimised` opens quietly without auto-connecting. `--startup` is reserved for the enabled Windows startup entry. Console helper arguments (`--terminal-view`, `--disconnect`, `--inspect-console`) are internal and validate the target process and creation time before acting.
 

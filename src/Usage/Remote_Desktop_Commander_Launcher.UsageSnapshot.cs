@@ -8,7 +8,8 @@ internal enum UsageState { Loading, Free, Pro, SignedOut, Unavailable }
 internal sealed class UsageSnapshot
 {
     internal UsageState State;
-    internal long CallsUsed;
+    internal long? CallsUsed;
+    internal decimal? PercentUsed;
     internal long? CallsIncluded;
     internal DateTimeOffset? ResetsAt;
     internal DateTimeOffset? UpdatedAt;
@@ -30,8 +31,10 @@ internal static class UsageParser
             ? value as Dictionary<string, object> : null;
         if (usage == null) throw new FormatException("Usage details are missing.");
         string plan = Required(usage, "plan") as string;
-        long used = Count(Required(usage, "callsUsed"));
-        object included = Required(usage, "callsIncluded");
+        object usedValue, included;
+        bool hasUsed = usage.TryGetValue("callsUsed", out usedValue) && usedValue != null;
+        bool hasIncluded = usage.TryGetValue("callsIncluded", out included);
+        long? used = hasUsed ? (long?)Count(usedValue) : null;
         DateTimeOffset? resets = null;
         if (usage.TryGetValue("resetsAt", out value) && value != null)
         {
@@ -40,14 +43,24 @@ internal static class UsageParser
                 DateTimeStyles.AssumeUniversal, out parsed)) throw new FormatException("Invalid reset date.");
             resets = parsed;
         }
-        if (plan == "pro" && included == null)
+        if (plan == "pro" && included == null && (!hasUsed || hasIncluded))
             return new UsageSnapshot { State = UsageState.Pro, CallsUsed = used, UpdatedAt = updatedAt, ResetsAt = resets };
-        if (plan == "free" && included != null && resets.HasValue)
+        if (plan == "free" && resets.HasValue)
         {
-            long allowance = Count(included);
-            if (allowance < 1) throw new FormatException("Invalid monthly allowance.");
-            return new UsageSnapshot { State = UsageState.Free, CallsUsed = used, CallsIncluded = allowance,
-                ResetsAt = resets, UpdatedAt = updatedAt };
+            if (used.HasValue && included != null)
+            {
+                long allowance = Count(included);
+                if (allowance < 1) throw new FormatException("Invalid monthly allowance.");
+                return new UsageSnapshot { State = UsageState.Free, CallsUsed = used, CallsIncluded = allowance,
+                    ResetsAt = resets, UpdatedAt = updatedAt };
+            }
+            if (!used.HasValue && usage.TryGetValue("pct", out value) && value != null)
+            {
+                long allowance = included == null ? 10000 : Count(included);
+                if (allowance < 1) throw new FormatException("Invalid monthly allowance.");
+                return new UsageSnapshot { State = UsageState.Free, PercentUsed = Percent(value), CallsIncluded = allowance,
+                    ResetsAt = resets, UpdatedAt = updatedAt };
+            }
         }
         // A missing limit is not sufficient evidence that an unknown plan is unlimited.
         throw new FormatException("The account plan could not be verified.");
@@ -58,6 +71,15 @@ internal static class UsageParser
         object value;
         if (!source.TryGetValue(name, out value)) throw new FormatException("Required usage detail is missing.");
         return value;
+    }
+
+    private static decimal Percent(object value)
+    {
+        if (!(value is int) && !(value is long) && !(value is decimal) && !(value is double))
+            throw new FormatException("Invalid usage percentage.");
+        decimal number = Convert.ToDecimal(value, CultureInfo.InvariantCulture);
+        if (number < 0 || number > 100) throw new FormatException("Invalid usage percentage.");
+        return number;
     }
 
     private static long Count(object value)

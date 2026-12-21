@@ -4,7 +4,7 @@ import CoreFoundation
 
 enum UsageState: Equatable {
     case loading, signedOut, unavailable
-    case free(Int64, Int64, Date), pro(Int64)
+    case free(Int64, Int64, Date), freePercent(Double, Int64, Date), pro(Int64?)
 }
 struct UsageParser {
     static func count(_ raw: Any?) -> Int64? {
@@ -17,13 +17,27 @@ struct UsageParser {
         guard let obj = object as? [String: Any], let state = obj["state"] as? String else { return .unavailable }
         if state == "signedOut" { return .signedOut }
         guard state == "ready", let u = obj["usage"] as? [String: Any],
-              let plan = u["plan"] as? String, let used = count(u["callsUsed"]),
-              let included = u["callsIncluded"] else { return .unavailable }
-        if plan == "pro", included is NSNull { return .pro(used) }
-        if plan == "free", let limit = count(included), limit > 0, let value = u["resetsAt"] as? String {
+              let plan = u["plan"] as? String else { return .unavailable }
+        let rawUsed = u["callsUsed"], included = u["callsIncluded"]
+        let hasUsed = rawUsed != nil && !(rawUsed is NSNull)
+        let used = count(rawUsed)
+        if hasUsed && used == nil { return .unavailable }
+        var reset: Date?
+        if let rawReset = u["resetsAt"], !(rawReset is NSNull) {
+            guard let value = rawReset as? String else { return .unavailable }
             let f = ISO8601DateFormatter()
             f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            if let date = f.date(from: value) ?? ISO8601DateFormatter().date(from: value) { return .free(used, limit, date) }
+            guard let date = f.date(from: value) ?? ISO8601DateFormatter().date(from: value) else { return .unavailable }
+            reset = date
+        }
+        if plan == "pro", included == nil || included is NSNull, !hasUsed || included != nil { return .pro(used) }
+        if plan == "free", let date = reset {
+            if let exact = used, let limit = count(included), limit > 0 { return .free(exact, limit, date) }
+            if !hasUsed, let n = u["pct"] as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID(),
+               n.doubleValue.isFinite, n.doubleValue >= 0, n.doubleValue <= 100 {
+                let limit = included == nil || included is NSNull ? 10000 : count(included)
+                if let limit = limit, limit > 0 { return .freePercent(n.doubleValue, limit, date) }
+            }
         }
         return .unavailable
     }
@@ -76,7 +90,9 @@ final class Account: NSObject, WKNavigationDelegate, WKUIDelegate {
           const data = await response.json();
           const u = data.usage;
           if (!u || typeof u !== 'object') return {state:'unavailable'};
-          return {state:'ready', usage:{plan:u.plan,callsUsed:u.callsUsed,callsIncluded:u.callsIncluded,resetsAt:u.resetsAt}};
+          const usage = {};
+          for (const k of ['plan','callsUsed','callsIncluded','pct','resetsAt']) if (Object.prototype.hasOwnProperty.call(u,k)) usage[k]=u[k];
+          return {state:'ready', usage};
         } catch(e) { return {state:'unavailable'}; }
         finally { clearTimeout(timer); }
         """

@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 
 private let title = "Commander Companion"
-private let appVersion = "1.1.0"
+private let appVersion = "1.1.1"
 private let releaseURL = URL(string: "https://github.com/ZeroFlagLabs/commander-companion/releases/latest")!
 private let manifestURL = URL(string: "https://raw.githubusercontent.com/ZeroFlagLabs/commander-companion/main/updates/latest.json")!
 private let ink = NSColor(red: 30/255, green: 38/255, blue: 51/255, alpha: 1)
@@ -126,7 +126,7 @@ private final class UsagePanel:NSView {
         let right=bounds.width-pad
         let known:Bool
         let pro:Bool
-        switch state {case .free: known=true; pro=false; case .pro: known=true; pro=true; default: known=false; pro=false}
+        switch state {case .free,.freePercent: known=true; pro=false; case .pro: known=true; pro=true; default: known=false; pro=false}
         drawLine(line("Tool calls this month",size:11.5,colour:muted),x:pad,centreY:89)
         if known {
             let badge=NSRect(x:right-46,y:79,width:46,height:20)
@@ -143,21 +143,25 @@ private final class UsagePanel:NSView {
         case let .pro(used):
             drawLine(line("Unlimited",size:27,weight:.bold),x:pad,centreY:57)
             drawLine(line("No monthly tool-call limit",size:11.5,colour:rgb(31,117,80)),x:pad,centreY:34)
-            bottom(number(used)+" calls this month")
-        case let .free(used,limit,reset):
-            // Preserve the Windows hierarchy: count prominent, allowance secondary.
-            let n=line(number(used),size:27,weight:.bold)
-            let cap=line("/ "+number(limit),size:11.5,colour:muted)
+            bottom(used.map { number($0)+" calls this month" } ?? "Call count not provided")
+        case .free,.freePercent:
+            let limit: Int64, reset: Date, fraction: Double, exact: Bool, prominent: String
+            switch state {
+            case let .free(used, cap, date): limit=cap; reset=date; fraction=Double(used)/Double(cap); exact=true; prominent=number(used)
+            case let .freePercent(pct, cap, date): limit=cap; reset=date; fraction=pct/100; exact=false; prominent=String(format:"%.2f",pct).replacingOccurrences(of:#"\.?0+$"#,with:"",options:.regularExpression)+"%"
+            default: return
+            }
+            let n=line(prominent,size:27,weight:.bold)
+            let cap=line(exact ? "/ "+number(limit) : "of "+number(limit)+" calls",size:11.5,colour:muted)
             let available=right-pad-7
             // Adapt only in exceptional large-count cases; keep both values within the card.
             let width=n.size().width+cap.size().width
-            let display=n.size().width+cap.size().width>available ? line(number(used),size: max(15,27*available/width),weight:.bold) : n
+            let display=n.size().width+cap.size().width>available ? line(prominent,size: max(15,27*available/width),weight:.bold) : n
             let baseline:CGFloat=46
             let largeFont=display.attribute(.font,at:0,effectiveRange:nil) as! NSFont
             let capFont=cap.attribute(.font,at:0,effectiveRange:nil) as! NSFont
             display.draw(at:NSPoint(x:pad,y:baseline+largeFont.descender))
             cap.draw(at:NSPoint(x:pad+display.size().width+8,y:baseline+capFont.descender))
-            let fraction=Double(used)/Double(limit)
             let track=NSRect(x:pad,y:31,width:bounds.width-2*pad,height:5)
             filledRound(track,2.5,rgb(234,238,244))
             if fraction>0 {
@@ -165,7 +169,7 @@ private final class UsagePanel:NSView {
                 filledRound(NSRect(x:track.minX,y:track.minY,width:w,height:5),2.5,fraction>=1 ? rgb(191,58,49) : fraction>=0.8 ? rgb(194,125,20) : blue)
             }
             let df=DateFormatter(); df.locale=Locale(identifier:"en_GB"); df.timeZone=TimeZone(secondsFromGMT:0); df.dateFormat="d MMM"
-            bottom((fraction>=1 ? "Allowance reached" : "\(Int(floor(fraction*100)))% used")+" · Resets "+df.string(from:reset))
+            bottom((fraction>=1 ? "Allowance reached" : exact ? "\(Int(floor(fraction*100)))% used" : "Usage percentage")+" · Resets "+df.string(from:reset))
         case .loading,.signedOut,.unavailable:
             let loading=state == .loading, signed=state == .signedOut
             drawLine(line(loading ? "Checking usage…" : signed ? "Sign in to see usage" : "Usage unavailable",size:21,weight:.semibold,colour:loading || signed ? ink : muted),x:pad,centreY:56)
@@ -322,7 +326,7 @@ final class Companion: NSObject, NSApplicationDelegate, NSWindowDelegate {
             do {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
                 refreshStatus()
-                let cases: [(String, UsageState)] = [("Pro", .pro(18420)), ("Free", .free(3340,10000,Date(timeIntervalSince1970:1798761600))), ("NearLimit", .free(8500,10000,Date(timeIntervalSince1970:1798761600))), ("AtLimit", .free(10000,10000,Date(timeIntervalSince1970:1798761600))), ("SignedOut", .signedOut), ("Unavailable", .unavailable)]
+                let cases: [(String, UsageState)] = [("Pro", .pro(nil)), ("ProLegacy", .pro(18420)), ("FreePercent", .freePercent(33.4,10000,Date(timeIntervalSince1970:1798761600))), ("Free", .free(3340,10000,Date(timeIntervalSince1970:1798761600))), ("NearLimit", .free(8500,10000,Date(timeIntervalSince1970:1798761600))), ("AtLimit", .free(10000,10000,Date(timeIntervalSince1970:1798761600))), ("SignedOut", .signedOut), ("Unavailable", .unavailable)]
                 for (name, state) in cases {
                     renderUsage(state)
                     guard let rep = root.bitmapImageRepForCachingDisplay(in:root.bounds) else {throw AgentControl.error("Cannot render view")}
@@ -350,7 +354,7 @@ final class Companion: NSObject, NSApplicationDelegate, NSWindowDelegate {
                                 content.cacheDisplay(in:content.bounds,to:rep)
                                 guard let data=rep.representation(using:.png,properties:[:]) else {throw AgentControl.error("Cannot encode licences")}
                                 try data.write(to:folder.appendingPathComponent("Licences.png"))
-                                print("Six actual AppKit fixture views, About and Licences rendered; button geometry verified.")
+                                print("Eight actual AppKit fixture views, About and Licences rendered; button geometry verified.")
                                 exit(0)
                             } catch {print(error.localizedDescription); exit(2)}
                         }
@@ -362,7 +366,7 @@ final class Companion: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if CommandLine.arguments.contains("--check-usage") {
             account.changed = { state in
                 switch state {
-                case .free: print("Usage: Free")
+                case .free,.freePercent: print("Usage: Free")
                 case .pro: print("Usage: Pro")
                 case .signedOut: print("Usage: Signed out")
                 case .unavailable: print("Usage: Unavailable")
@@ -383,7 +387,7 @@ final class Companion: NSObject, NSApplicationDelegate, NSWindowDelegate {
             s.refreshStatus()
             if s.window.isVisible && !s.window.isMiniaturized {
                 let delay: Double
-                switch s.usage {case .free,.pro: delay = 300; default: delay = 60}
+                switch s.usage {case .free,.freePercent,.pro: delay = 300; default: delay = 60}
                 if Date().timeIntervalSince(s.lastUsage) >= delay { s.refreshUsage(force:false) }
             }
             if s.terminalWindow.isVisible { s.refreshTerminal() }
@@ -464,7 +468,8 @@ final class Companion: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let summary:String
         switch state {
         case let .free(used,limit,reset): summary="Free. \(used) of \(limit) tool calls. Resets \(reset.formatted(date:.abbreviated,time:.omitted))."
-        case let .pro(used): summary="Pro. Unlimited. \(used) calls this month."
+        case let .freePercent(pct,limit,reset): summary="Free. \(pct) percent used of \(limit) calls. Resets \(reset.formatted(date:.abbreviated,time:.omitted))."
+        case let .pro(used): summary="Pro. Unlimited. " + (used.map { "\($0) calls this month." } ?? "Call count not provided.")
         case .signedOut: summary="Sign in to see usage."
         case .loading: summary="Checking usage."
         case .unavailable: summary="Usage unavailable."
@@ -475,7 +480,7 @@ final class Companion: NSObject, NSApplicationDelegate, NSWindowDelegate {
         accountButton.title=state == .signedOut ? "Sign in" : "View usage"
         accountButton.setAccessibilityLabel(accountButton.title); accountButton.needsDisplay=true
         let known:Bool
-        switch state {case .free,.pro: known=true; default: known=false}
+        switch state {case .free,.freePercent,.pro: known=true; default: known=false}
         refreshButton.frame.origin.x=known ? 336 : 388
         refreshButton.needsDisplay=true
     }
@@ -620,7 +625,7 @@ final class Companion: NSObject, NSApplicationDelegate, NSWindowDelegate {
             var message = "Unable to check for updates. Open the GitHub release."
             if err == nil, (res as? HTTPURLResponse)?.statusCode == 200,let d = data,let json = (try? JSONSerialization.jsonObject(with:d)) as? [String:Any],
                 let tag = json["tag_name"] as? String,let latest = parseVersion(tag),json["draft"] as? Bool == false,json["prerelease"] as? Bool == false {
-                message = (parseVersion(appVersion) ?? [1,1,0]).lexicographicallyPrecedes(latest) ? "Version \(tag) is available." : "You are up to date."
+                message = (parseVersion(appVersion) ?? [1,1,1]).lexicographicallyPrecedes(latest) ? "Version \(tag) is available." : "You are up to date."
             }
             let result = message
             DispatchQueue.main.async {self.updateChecking = false; self.aboutCheckButton?.isEnabled=true; self.updateMessage = result; self.updateStatus?.stringValue = result; self.layoutAboutStatus()}
@@ -636,6 +641,13 @@ func selfTest() -> Int32 {
     for s in ["npm exec @wonderwhy-er/desktop-commander@latest remote","node /tmp/desktop-commander remote --help","node /tmp/desktop-commander remote --logout","node /tmp/other remote","/bin/sh -c node /tmp/desktop-commander remote","node /tmp/desktop-commander"] {check("reject",!AgentControl.isRemote(s))}
     func parse(_ s:String)->UsageState {UsageParser.parse(try? JSONSerialization.jsonObject(with:Data(s.utf8)))}
     check("Pro",parse(#"{"state":"ready","usage":{"plan":"pro","callsUsed":1234,"callsIncluded":null}}"#) == .pro(1234))
+    check("current Pro",parse(#"{"state":"ready","usage":{"plan":"pro","pct":null,"resetsAt":"2027-01-01T00:00:00.000Z","hasCallsThisMonth":true}}"#) == .pro(nil))
+    let percentage = #"{"state":"ready","usage":{"plan":"free","pct":33.4,"resetsAt":"2027-01-01T00:00:00Z"}}"#
+    if case .freePercent(33.4,10000,_) = parse(percentage) {check("percentage-only Free",true)} else {check("percentage-only Free",false)}
+    for invalid in ["-1", "101", "true", "null", "\"33.4\""] {check("invalid percentage",parse(percentage.replacingOccurrences(of:"33.4",with:invalid)) == .unavailable)}
+    for boundary in ["0","80","100"] {
+        if case let .freePercent(pct,10000,_) = parse(percentage.replacingOccurrences(of:"33.4",with:boundary)) {check("percentage boundary",pct == Double(boundary))} else {check("percentage boundary",false)}
+    }
     check("signed out",parse(#"{"state":"signedOut"}"#) == .signedOut)
     let free = parse(#"{"state":"ready","usage":{"plan":"free","callsUsed":999,"callsIncluded":1000,"resetsAt":"2027-01-01T00:00:00.000Z"}}"#)
     if case .free(999,1000,_) = free {check("Free",true)} else {check("Free",false)}

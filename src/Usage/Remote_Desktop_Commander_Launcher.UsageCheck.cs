@@ -21,7 +21,7 @@ internal static class UsageCheck
                     {
                         var snapshot = await account.RefreshUsageAsync();
                         var output = new {
-                            state = snapshot.State.ToString(), callsUsed = snapshot.UpdatedAt.HasValue ? (long?)snapshot.CallsUsed : null,
+                            state = snapshot.State.ToString(), callsUsed = snapshot.CallsUsed, percentUsed = snapshot.PercentUsed,
                             callsIncluded = snapshot.CallsIncluded,
                             diagnostic = account.Diagnostic,
                             resetsAt = snapshot.ResetsAt.HasValue ? snapshot.ResetsAt.Value.ToString("O", CultureInfo.InvariantCulture) : null

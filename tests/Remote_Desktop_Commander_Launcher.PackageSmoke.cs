@@ -68,12 +68,14 @@ internal static class PackageSmoke
             var parser = app.GetType("UsageParser").GetMethod("Parse", Static);
             string[] json = {
                 "{\"usage\":{\"plan\":\"free\",\"callsUsed\":3340,\"callsIncluded\":10000,\"resetsAt\":\"2026-12-01T00:00:00Z\"}}",
+                "{\"usage\":{\"plan\":\"pro\",\"pct\":null,\"resetsAt\":\"2027-01-01T00:00:00Z\",\"hasCallsThisMonth\":true}}",
+                "{\"usage\":{\"plan\":\"free\",\"pct\":33.4,\"resetsAt\":\"2027-01-01T00:00:00Z\"}}",
                 "{\"usage\":{\"plan\":\"pro\",\"callsUsed\":18420,\"callsIncluded\":null}}"
             };
             for (int i = 0; i < json.Length; i++) {
                 object snapshot = parser.Invoke(null, new object[] { json[i], new DateTimeOffset(2026, 11, 23, 12, 0, 0, TimeSpan.Zero) });
                 usage.GetType().GetProperty("Snapshot", Instance).SetValue(usage, snapshot, null);
-                Save(window, Path.Combine(output, i == 0 ? "free.png" : "pro.png"));
+                Save(window, Path.Combine(output, new[] { "free.png", "pro.png", "free-percent.png", "pro-legacy.png" }[i]));
             }
             Type stateType = app.GetType("UsageState");
             foreach (string state in new[] { "SignedOut", "Unavailable" }) {
